@@ -1,0 +1,13 @@
+legacy/
+node_modules/
+artifacts/
+cache/
+build/
+dist/
+frontend/dist/
+package-lock.json
+contracts/
+deployments/
+reports/
+frontend/public/security-report.json
+frontend/public/deployment.json

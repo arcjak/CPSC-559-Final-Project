@@ -1,0 +1,38 @@
+{
+  "name": "defi-security-lab",
+  "version": "1.0.0",
+  "description": "CPSC 559 Team 3: isolated local ETH vault security demonstrations",
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "truffle-config.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "chain": "node scripts/chain.cjs",
+    "compile": "truffle compile --all",
+    "migrate": "truffle migrate --reset --network development",
+    "deploy": "npm run migrate",
+    "export": "node scripts/export.cjs",
+    "test": "truffle test --network test",
+    "demo": "node scripts/demo.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "verify": "node scripts/verify.cjs"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "4.9.6",
+    "ethers": "6.13.5",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "private": true,
+  "devDependencies": {
+    "ganache": "7.9.2",
+    "truffle": "5.11.5",
+    "solc": "0.8.21",
+    "vite": "6.4.1"
+  }
+}

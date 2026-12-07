@@ -1,0 +1,241 @@
+import type { SecurityScenario, SecurityImprovement } from "./security.types";
+
+const baseline = "contracts/vault/BaselineVault.sol";
+const secure = "contracts/vault/SecureVault.sol";
+function scenario(
+  id: string,
+  category: SecurityScenario["category"],
+  description: string,
+  expectedBehavior: string,
+  kind: SecurityScenario["kind"],
+  implementationFile = secure,
+  required = true,
+): SecurityScenario {
+  return {
+    id,
+    category,
+    description,
+    expectedBehavior,
+    kind,
+    implementationFile,
+    required,
+  };
+}
+
+export const securityScenarios: SecurityScenario[] = [
+  scenario(
+    "RE-BASE",
+    "reentrancy",
+    "Baseline exposes stale credit and loses backing during bounded callbacks",
+    "Six receipts exhaust the 6 ETH vault; victim retains 5 ETH credit but cannot recover it.",
+    "baseline_limitation",
+    baseline,
+  ),
+  scenario(
+    "RE-SECURE",
+    "reentrancy",
+    "Secure vault debits before callback and blocks nested withdrawals",
+    "Callback observes zero probe credit, nested withdrawal is blocked, and the victim recovers 5 ETH.",
+    "secure_behavior",
+  ),
+  scenario(
+    "RE-DEPOSIT",
+    "reentrancy",
+    "Secure vault blocks nested deposits during withdrawal",
+    "A one-wei callback deposit reverts; credit and backing remain consistent.",
+    "secure_behavior",
+  ),
+  scenario(
+    "AC-DENY",
+    "access_control",
+    "Outsiders cannot pause, unpause, or change limits",
+    "Every unauthorized operation reverts without changing controls or balances.",
+    "secure_behavior",
+  ),
+  scenario(
+    "AC-TRANSFER",
+    "access_control",
+    "Transferred ownership removes old-owner authority",
+    "Old owner is rejected and the new owner can pause/unpause and change the cap.",
+    "secure_behavior",
+  ),
+  scenario(
+    "AC-CREDIT",
+    "access_control",
+    "Owner cannot withdraw another depositor's credit",
+    "A funded vault rejects an owner with no credit; user credit remains intact.",
+    "secure_behavior",
+  ),
+  scenario(
+    "AC-RENOUNCE",
+    "access_control",
+    "Renouncing ownership while paused prevents recovery",
+    "Owner becomes zero and both former owner and users remain unable to unpause.",
+    "administrative_tradeoff",
+  ),
+  scenario(
+    "VA-DEPOSIT",
+    "validation",
+    "Both vaults reject zero deposits",
+    "Zero deposits revert and leave account and contract balances unchanged.",
+    "shared_behavior",
+    secure,
+  ),
+  scenario(
+    "VA-WITHDRAW",
+    "validation",
+    "Both vaults reject zero withdrawals",
+    "Zero withdrawals revert without changing credited ETH.",
+    "shared_behavior",
+    secure,
+  ),
+  scenario(
+    "VA-CREDIT",
+    "validation",
+    "Both vaults reject insufficient individual credit",
+    "Other users' ETH cannot satisfy a withdrawal above the caller's credit.",
+    "shared_behavior",
+    secure,
+  ),
+  scenario(
+    "VA-DELIVERY",
+    "validation",
+    "Rejected ETH delivery rolls back accounting",
+    "A mined failed transfer restores credit and contract ETH for each implementation.",
+    "shared_behavior",
+    "contracts/test/RejectingVaultReceiver.sol",
+  ),
+  scenario(
+    "PA-ENFORCE",
+    "emergency_pause",
+    "Emergency pause stops money-changing operations",
+    "Deposits and withdrawals revert while balances and read access are preserved.",
+    "secure_behavior",
+  ),
+  scenario(
+    "PA-RESUME",
+    "emergency_pause",
+    "Unpausing restores legitimate operations",
+    "Users can deposit and fully withdraw after owner unpauses, with correct events.",
+    "secure_behavior",
+  ),
+  scenario(
+    "PA-STATE",
+    "emergency_pause",
+    "Repeated pause transitions are explicitly rejected",
+    "Pause-while-paused and unpause-while-active revert without corrupting state.",
+    "secure_behavior",
+  ),
+  scenario(
+    "LI-BOUND",
+    "withdrawal_limit",
+    "Per-transaction limit rejects above-cap withdrawals",
+    "Cap-plus-one reverts and leaves credit intact; exact-cap withdrawal succeeds.",
+    "secure_behavior",
+  ),
+  scenario(
+    "LI-CONFIG",
+    "withdrawal_limit",
+    "Owner configures positive caps with events",
+    "Zero caps at deployment and update revert; authorized paused-state update succeeds.",
+    "secure_behavior",
+  ),
+  scenario(
+    "LI-SPLIT",
+    "withdrawal_limit",
+    "The cap permits repeated individually compliant withdrawals",
+    "Two capped transactions can exceed the cap in aggregate; this is not a rate limiter.",
+    "administrative_tradeoff",
+  ),
+  scenario(
+    "CO-NORMAL",
+    "comparison",
+    "Both implementations preserve identical legitimate accounting",
+    "Identical interleaved flows reconcile user credit, vault totals, and RPC balances.",
+    "shared_behavior",
+    secure,
+  ),
+  scenario(
+    "CO-CONTROLS",
+    "comparison",
+    "Baseline omits administrative protections by design",
+    "Baseline has no admin selectors and withdrawals stay available while the secured peer is paused.",
+    "baseline_limitation",
+    baseline,
+  ),
+  scenario(
+    "NV-EXHAUSTIVE",
+    "analysis",
+    "Exhaustive callback safety and formal verification",
+    "Prove safety for arbitrary callback programs and transaction schedules.",
+    "unverified",
+    secure,
+    false,
+  ),
+  scenario(
+    "NV-FORCED",
+    "analysis",
+    "Forced ETH and unexpected external funding",
+    "Evaluate accounting policy when ETH arrives outside deposit().",
+    "unverified",
+    secure,
+    false,
+  ),
+  scenario(
+    "NV-PRODUCTION",
+    "analysis",
+    "Independent production audit and economic security",
+    "Independent review of production deployment, governance, and economic assumptions.",
+    "unverified",
+    secure,
+    false,
+  ),
+];
+
+export const improvementDefinitions: Omit<SecurityImprovement, "status">[] = [
+  {
+    id: "IMP-CEI",
+    description:
+      "Debit credit before external interaction and guard both money-changing entry points.",
+    motivation: "Prevent stale-credit reuse and callback mutation.",
+    implementationFiles: [secure],
+    scenarioIds: ["RE-SECURE", "RE-DEPOSIT"],
+  },
+  {
+    id: "IMP-OWNER",
+    description: "Restrict administrative operations to the current owner.",
+    motivation: "Prevent outsiders from changing availability or policy.",
+    implementationFiles: [secure],
+    scenarioIds: ["AC-DENY", "AC-TRANSFER", "AC-CREDIT"],
+  },
+  {
+    id: "IMP-PAUSE",
+    description: "Explicit emergency pause/resume preserving ledger credit.",
+    motivation:
+      "Allow local incident response with a documented availability tradeoff.",
+    implementationFiles: [secure],
+    scenarioIds: ["PA-ENFORCE", "PA-RESUME", "PA-STATE"],
+  },
+  {
+    id: "IMP-LIMIT",
+    description: "Positive configurable per-transaction withdrawal cap.",
+    motivation:
+      "Bound individual transfers without claiming aggregate rate protection.",
+    implementationFiles: [secure],
+    scenarioIds: ["LI-BOUND", "LI-CONFIG", "LI-SPLIT"],
+  },
+  {
+    id: "IMP-VALIDATION",
+    description:
+      "Reject invalid amounts and failed delivery without losing credited ETH.",
+    motivation: "Preserve ordinary depositor accounting.",
+    implementationFiles: [baseline, secure],
+    scenarioIds: [
+      "VA-DEPOSIT",
+      "VA-WITHDRAW",
+      "VA-CREDIT",
+      "VA-DELIVERY",
+      "CO-NORMAL",
+    ],
+  },
+];

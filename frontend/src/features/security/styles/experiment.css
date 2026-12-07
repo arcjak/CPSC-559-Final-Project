@@ -1,0 +1,272 @@
+.reentrancy-experiment {
+  border-color: #506884;
+  padding: 30px;
+  background: #121d2c;
+}
+.reentrancy-experiment h2 {
+  font-size: 1.65rem;
+}
+.experiment-intro {
+  font-size: 1rem;
+  max-width: 780px;
+  margin-top: 10px;
+}
+.experiment-provenance {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  color: #bdcce0;
+}
+.experiment-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 24px 0 12px;
+}
+.experiment-controls .button {
+  font-size: 0.9rem;
+  padding: 11px 16px;
+}
+.experiment-stage {
+  font-size: 0.95rem;
+  color: #c0d1e7;
+  padding: 14px 0;
+  min-height: 60px;
+}
+.experiment-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.experiment-vault {
+  background: #0c1623;
+  border: 1px solid #40516a;
+  border-top: 4px solid #64758a;
+  border-radius: 8px;
+  padding: 24px;
+  min-width: 0;
+}
+.experiment-vault.failure {
+  border-color: #b6636d;
+  border-top-color: #ef8b98;
+}
+.experiment-vault.mitigated {
+  border-color: #4a9475;
+  border-top-color: #7cd1a2;
+}
+.experiment-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.experiment-card-heading h3 {
+  font-size: 1.4rem;
+}
+.experiment-test-status {
+  font-size: 0.75rem;
+  color: #c4d1e3;
+  background: #1c293c;
+  padding: 5px 8px;
+  border-radius: 4px;
+}
+.experiment-outcome {
+  font-size: 1.05rem;
+  font-weight: 650;
+  margin: 15px 0;
+  color: #c3cedd;
+  min-height: 3em;
+}
+.failure .experiment-outcome {
+  color: #ffb7bc;
+}
+.mitigated .experiment-outcome {
+  color: #a2e8bd;
+}
+.experiment-snapshot {
+  padding: 18px 0;
+  border-top: 1px solid #34475e;
+  border-bottom: 1px solid #34475e;
+}
+.experiment-bar-row {
+  margin: 16px 0;
+}
+.experiment-bar-row > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 9px;
+  font-size: 0.86rem;
+  color: #c1cfe0;
+}
+.experiment-bar-row strong {
+  font-size: 1.1rem;
+  white-space: nowrap;
+}
+.experiment-bar {
+  height: 18px;
+  background: #25354b;
+  border: 1px solid #455a74;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.experiment-bar > span {
+  display: block;
+  height: 100%;
+  background: #8ba7c8;
+}
+.failure .experiment-bar > span {
+  background: #d98591;
+}
+.mitigated .experiment-bar > span {
+  background: #77c89b;
+}
+.experiment-bar.unknown {
+  border-style: dashed;
+  background: transparent;
+}
+.experiment-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 16px;
+  margin: 24px 0;
+}
+.experiment-metrics dt {
+  font-size: 0.8rem;
+  color: #a6b8d0;
+  line-height: 1.5;
+  margin-bottom: 7px;
+}
+.experiment-metrics dd {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: 0;
+  color: #e8effa;
+  overflow-wrap: anywhere;
+}
+.experiment-solvency {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  background: #19273b;
+  padding: 14px;
+  border-radius: 5px;
+  color: #c5d5ea;
+}
+.failure .experiment-solvency {
+  background: #35252e;
+  color: #ffb7bc;
+}
+.experiment-timing {
+  margin: 14px 0;
+  font-size: 0.86rem;
+  line-height: 1.75;
+  color: #b1c8de;
+}
+.experiment-observation {
+  margin-top: 20px;
+}
+.experiment-observation p {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: #d8e4f4;
+}
+.experiment-unavailable {
+  padding: 15px;
+  background: #2b2930;
+  border: 1px solid #6e5e67;
+  border-radius: 5px;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: #e2c4b8;
+  margin: 12px 0;
+}
+.experiment-data-note {
+  font-size: 0.85rem;
+  line-height: 1.8;
+  margin: 18px 0;
+  color: #b9c9de;
+}
+.experiment-explanation {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  border-top: 1px solid #415672;
+  margin-top: 22px;
+  padding-top: 24px;
+}
+.experiment-explanation h3 {
+  font-size: 1.12rem;
+  margin-bottom: 12px;
+}
+.experiment-explanation p {
+  font-size: 0.95rem;
+  line-height: 1.85;
+  margin: 10px 0;
+  color: #b8cbe2;
+}
+.experiment-explanation strong {
+  color: #e2eaf5;
+}
+.experiment-explanation .experiment-scope {
+  grid-column: 1/-1;
+  font-size: 0.85rem;
+  color: #a8bbd1;
+  border-top: 1px solid #34475e;
+  padding-top: 16px;
+}
+@media (max-width: 850px) {
+  .experiment-grid,
+  .experiment-explanation {
+    grid-template-columns: 1fr;
+  }
+  .reentrancy-experiment {
+    padding: 20px;
+  }
+  .experiment-vault {
+    padding: 18px;
+  }
+  .reentrancy-experiment h2 {
+    font-size: 1.4rem;
+  }
+  .experiment-controls .button {
+    width: 100%;
+  }
+  .experiment-metrics dd {
+    font-size: 1.15rem;
+  }
+  .experiment-bar-row > div:first-child {
+    flex-wrap: wrap;
+  }
+  .experiment-bar-row strong {
+    white-space: normal;
+  }
+  .experiment-outcome {
+    min-height: 0;
+  }
+  .experiment-metrics {
+    gap: 18px 12px;
+  }
+  .experiment-provenance {
+    font-size: 0.8rem;
+  }
+}
+
+.experiment-details {
+  border-bottom: 1px solid #34475e;
+}
+.experiment-details summary {
+  font-size: 0.85rem;
+  color: #b9cde5;
+  padding: 14px 0;
+}
+.experiment-details summary::before {
+  content: "+";
+  margin-right: 8px;
+}
+.experiment-details[open] summary::before {
+  content: "−";
+}

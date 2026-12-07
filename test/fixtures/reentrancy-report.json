@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "runId": "75f633b0-9fdb-4e08-aa69-66fbed214410",
+  "startedAt": "2026-12-07T03:00:18.627Z",
+  "generatedAt": "2026-12-07T03:00:26.007Z",
+  "executionStatus": "PASS",
+  "runnerError": null,
+  "network": {
+    "rpcUrl": "http://127.0.0.1:8545",
+    "chainId": 1337,
+    "networkId": 5777,
+    "clientVersion": "Ganache/v7.9.2/EthereumJS TestRPC/v7.9.2/ethereum-js",
+    "status": "PASS"
+  },
+  "suiteTotals": {
+    "tests": 68,
+    "passed": 68,
+    "failed": 0,
+    "skipped": 0,
+    "failuresIncludingHooks": 0
+  },
+  "totals": {
+    "PASS": 2,
+    "FAIL": 0,
+    "NOT_VERIFIED": 0
+  },
+  "results": [
+    {
+      "id": "RE-BASE",
+      "category": "reentrancy",
+      "description": "Baseline exposes stale credit and loses backing during bounded callbacks",
+      "expectedBehavior": "Six receipts exhaust the 6 ETH vault; victim retains 5 ETH credit but cannot recover it.",
+      "kind": "baseline_limitation",
+      "implementationFile": "contracts/vault/BaselineVault.sol",
+      "required": true,
+      "status": "PASS",
+      "classification": "expected_baseline_limitation",
+      "observedBehavior": "Baseline reproduced 6 callbacks; probe received 6000000000000000000 wei and victim recovery reverted.",
+      "evidence": {
+        "callbacks": "6",
+        "callbackCreditWei": "1000000000000000000",
+        "callbackBackingWei": "5000000000000000000",
+        "probeReceiptsWei": "6000000000000000000",
+        "victimCreditWei": "5000000000000000000",
+        "vaultWei": "0"
+      },
+      "executedAt": "2026-12-07T03:00:23.608Z",
+      "testFile": "/Users/arcjak/Desktop/CPSC 559/METoken/test/security/reentrancy.test.ts"
+    },
+    {
+      "id": "RE-SECURE",
+      "category": "reentrancy",
+      "description": "Secure vault debits before callback and blocks nested withdrawals",
+      "expectedBehavior": "Callback observes zero probe credit, nested withdrawal is blocked, and the victim recovers 5 ETH.",
+      "kind": "secure_behavior",
+      "implementationFile": "contracts/vault/SecureVault.sol",
+      "required": true,
+      "status": "PASS",
+      "classification": "verified_secure_behavior",
+      "observedBehavior": "Secure callback saw 0 wei credit; 1 nested call was blocked and victim recovered 5 ETH.",
+      "evidence": {
+        "callbacks": "1",
+        "blocked": "1",
+        "callbackCreditWei": "0",
+        "callbackBackingWei": "5000000000000000000",
+        "finalVaultWei": "0"
+      },
+      "executedAt": "2026-12-07T03:00:23.741Z",
+      "testFile": "/Users/arcjak/Desktop/CPSC 559/METoken/test/security/reentrancy.test.ts"
+    }
+  ],
+  "unexpectedFailures": [],
+  "improvements": [
+    {
+      "id": "IMP-CEI",
+      "description": "Debit credit before external interaction and guard both money-changing entry points.",
+      "motivation": "Prevent stale-credit reuse and callback mutation.",
+      "implementationFiles": ["contracts/vault/SecureVault.sol"],
+      "scenarioIds": ["RE-SECURE", "RE-DEPOSIT"],
+      "status": "PASS"
+    },
+    {
+      "id": "IMP-OWNER",
+      "description": "Restrict administrative operations to the current owner.",
+      "motivation": "Prevent outsiders from changing availability or policy.",
+      "implementationFiles": ["contracts/vault/SecureVault.sol"],
+      "scenarioIds": ["AC-DENY", "AC-TRANSFER", "AC-CREDIT"],
+      "status": "PASS"
+    },
+    {
+      "id": "IMP-PAUSE",
+      "description": "Explicit emergency pause/resume preserving ledger credit.",
+      "motivation": "Allow local incident response with a documented availability tradeoff.",
+      "implementationFiles": ["contracts/vault/SecureVault.sol"],
+      "scenarioIds": ["PA-ENFORCE", "PA-RESUME", "PA-STATE"],
+      "status": "PASS"
+    },
+    {
+      "id": "IMP-LIMIT",
+      "description": "Positive configurable per-transaction withdrawal cap.",
+      "motivation": "Bound individual transfers without claiming aggregate rate protection.",
+      "implementationFiles": ["contracts/vault/SecureVault.sol"],
+      "scenarioIds": ["LI-BOUND", "LI-CONFIG", "LI-SPLIT"],
+      "status": "PASS"
+    },
+    {
+      "id": "IMP-VALIDATION",
+      "description": "Reject invalid amounts and failed delivery without losing credited ETH.",
+      "motivation": "Preserve ordinary depositor accounting.",
+      "implementationFiles": [
+        "contracts/vault/BaselineVault.sol",
+        "contracts/vault/SecureVault.sol"
+      ],
+      "scenarioIds": [
+        "VA-DEPOSIT",
+        "VA-WITHDRAW",
+        "VA-CREDIT",
+        "VA-DELIVERY",
+        "CO-NORMAL"
+      ],
+      "status": "PASS"
+    }
+  ],
+  "staticAnalysis": {
+    "status": "NOT_VERIFIED",
+    "description": "No successful, source-matched Slither artifact is available. Static analysis is not completed for these inputs.",
+    "findings": []
+  },
+  "limitations": [
+    "PASS means the regression matched its stated expectation, not that either vault is production-safe.",
+    "Expected baseline weaknesses and administrative availability tradeoffs are separate from unexpected failures.",
+    "Bounded callbacks and finite scenarios are not exhaustive verification or an independent audit."
+  ],
+  "fixtureNote": "Actual recorded RE-BASE/RE-SECURE subset, captured for isolated unit tests. Never served as current dashboard results."
+}
